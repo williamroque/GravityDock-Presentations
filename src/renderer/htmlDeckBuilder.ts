@@ -124,6 +124,22 @@ export function buildPresentationCss(theme: PresentationThemeTokens, width: numb
     font-size: 28px;
     color: ${theme.mutedColor};
 }
+.pres-title-centered-media {
+    margin-top: 16px;
+    max-width: 960px;
+    max-height: 360px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: ${radius}px;
+}
+.pres-title-centered-media img,
+.pres-title-centered-media svg {
+    max-width: 100%;
+    max-height: 360px;
+    object-fit: contain;
+}
 .pres-title-split {
     display: grid;
     grid-template-columns: 1.05fr 0.95fr;
@@ -628,21 +644,6 @@ export function buildPresentationDeck(
         tocTitle: slide.tocTitle
     }));
 
-    const fullHtml = `<!DOCTYPE html>
-<html>
-<head>
-<meta charset='utf-8' />
-<title>${deckTitle.replace(/</g, '&lt;')}</title>
-<style>
-html, body { margin: 0; padding: 0; background: #000000; }
-${css}
-</style>
-</head>
-<body>
-${renderedSlides.map(s => s.html).join('\n')}
-</body>
-</html>`;
-
     return {
         type: 'presentations:deck',
         __deck: 1,
@@ -651,7 +652,6 @@ ${renderedSlides.map(s => s.html).join('\n')}
         width,
         height,
         css,
-        slides: renderedSlides,
-        fullHtml
+        slides: renderedSlides
     };
 }

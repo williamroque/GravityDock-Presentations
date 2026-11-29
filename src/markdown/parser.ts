@@ -59,6 +59,7 @@ export function renderMarkdownToHtml(markdown: string): string {
     let i = 0;
 
     while (i < lines.length) {
+        const startI = i;
         const line = lines[i];
         const trimmed = line.trim();
 
@@ -108,10 +109,10 @@ export function renderMarkdownToHtml(markdown: string): string {
             continue;
         }
 
-        // Headings
-        const headingMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+        // Headings (h1-h6)
+        const headingMatch = trimmed.match(/^(#{1,6})\s+(.+)$/);
         if (headingMatch) {
-            const level = headingMatch[1].length;
+            const level = Math.min(4, headingMatch[1].length);
             out.push(`<h${level} class='pres-md-h${level}'>${renderInline(headingMatch[2])}</h${level}>`);
             i++;
             continue;
@@ -169,7 +170,7 @@ export function renderMarkdownToHtml(markdown: string): string {
             const cur = lines[i].trim();
             if (
                 !cur ||
-                cur.startsWith('#') ||
+                /^#{1,6}\s+/.test(cur) ||
                 cur.startsWith('```') ||
                 cur.startsWith('$$') ||
                 cur.startsWith('>') ||
@@ -182,7 +183,12 @@ export function renderMarkdownToHtml(markdown: string): string {
             paraLines.push(cur);
             i++;
         }
-        out.push(`<p class='pres-p'>${renderInline(paraLines.join(' '))}</p>`);
+        if (paraLines.length > 0) {
+            out.push(`<p class='pres-p'>${renderInline(paraLines.join(' '))}</p>`);
+        }
+        if (i === startI) {
+            i++;
+        }
     }
 
     return out.join('\n');

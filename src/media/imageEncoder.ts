@@ -80,18 +80,29 @@ function deflateStored(raw: Uint8Array): Uint8Array {
 }
 
 function bytesToBase64(bytes: Uint8Array): string {
+    if (typeof btoa === 'function') {
+        const chunkSize = 0x8000;
+        const parts: string[] = [];
+        for (let i = 0; i < bytes.length; i += chunkSize) {
+            const sub = bytes.subarray(i, Math.min(i + chunkSize, bytes.length));
+            parts.push(String.fromCharCode.apply(null, sub as unknown as number[]));
+        }
+        return btoa(parts.join(''));
+    }
     const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-    let out = '';
+    const parts: string[] = [];
     for (let i = 0; i < bytes.length; i += 3) {
         const b0 = bytes[i];
         const b1 = i + 1 < bytes.length ? bytes[i + 1] : 0;
         const b2 = i + 2 < bytes.length ? bytes[i + 2] : 0;
-        out += chars[b0 >>> 2];
-        out += chars[((b0 & 3) << 4) | (b1 >>> 4)];
-        out += i + 1 < bytes.length ? chars[((b1 & 15) << 2) | (b2 >>> 6)] : '=';
-        out += i + 2 < bytes.length ? chars[b2 & 63] : '=';
+        parts.push(
+            chars[b0 >>> 2] +
+            chars[((b0 & 3) << 4) | (b1 >>> 4)] +
+            (i + 1 < bytes.length ? chars[((b1 & 15) << 2) | (b2 >>> 6)] : '=') +
+            (i + 2 < bytes.length ? chars[b2 & 63] : '=')
+        );
     }
-    return out;
+    return parts.join('');
 }
 
 function normalizePixelToByte(val: number, dtype: string): number {
@@ -106,8 +117,8 @@ function normalizePixelToByte(val: number, dtype: string): number {
 }
 
 export function trImageToPngDataUrl(img: TRImage): string {
-    const width = Math.max(1, Math.floor(img.width));
-    const height = Math.max(1, Math.floor(img.height));
+    const srcW = Math.max(1, Math.floor(img.width));
+    const srcH = Math.max(1, Math.floor(img.height));
     const channels = img.channels || 4;
     const dtype = img.dtype || 'uint8';
 
@@ -116,47 +127,76 @@ export function trImageToPngDataUrl(img: TRImage): string {
         : new Uint8Array(img.data as ArrayBuffer);
 
     let typedView: ArrayLike<number> = srcBytes;
-    if (dtype === 'uint16' && srcBytes.byteLength >= width * height * channels * 2) {
-        typedView = new Uint16Array(srcBytes.buffer, srcBytes.byteOffset, width * height * channels);
-    } else if (dtype === 'float32' && srcBytes.byteLength >= width * height * channels * 4) {
-        typedView = new Float32Array(srcBytes.buffer, srcBytes.byteOffset, width * height * channels);
+    if (dtype === 'uint16' && srcBytes.byteLength >= srcW * srcH * channels * 2) {
+        typedView = new Uint16Array(srcBytes.buffer, srcBytes.byteOffset, srcW * srcH * channels);
+    } else if (dtype === 'float32' && srcBytes.byteLength >= srcW * srcH * channels * 4) {
+        typedView = new Float32Array(srcBytes.buffer, srcBytes.byteOffset, srcW * srcH * channels);
+    }
+
+    // Downsample oversized images to fit within 1600x1080 for fast rendering & compact serialization
+    const maxW = 1600;
+    const maxH = 1080;
+    const scale = Math.min(1, maxW / srcW, maxH / srcH);
+    const width = Math.max(1, Math.round(srcW * scale));
+    const height = Math.max(1, Math.round(srcH * scale));
+
+    const rgba = new Uint8ClampedArray(width * height * 4);
+    for (let y = 0; y < height; y++) {
+        const sy = Math.min(srcH - 1, Math.floor((y * srcH) / height));
+        for (let x = 0; x < width; x++) {
+            const sx = Math.min(srcW - 1, Math.floor((x * srcW) / width));
+            const srcIdx = (sy * srcW + sx) * channels;
+            const dstIdx = (y * width + x) * 4;
+
+            if (channels === 1) {
+                const v = normalizePixelToByte(typedView[srcIdx] ?? 0, dtype);
+                rgba[dstIdx] = v;
+                rgba[dstIdx + 1] = v;
+                rgba[dstIdx + 2] = v;
+                rgba[dstIdx + 3] = 255;
+            } else if (channels === 2) {
+                const v = normalizePixelToByte(typedView[srcIdx] ?? 0, dtype);
+                const a = normalizePixelToByte(typedView[srcIdx + 1] ?? 255, dtype);
+                rgba[dstIdx] = v;
+                rgba[dstIdx + 1] = v;
+                rgba[dstIdx + 2] = v;
+                rgba[dstIdx + 3] = a;
+            } else if (channels === 3) {
+                rgba[dstIdx] = normalizePixelToByte(typedView[srcIdx] ?? 0, dtype);
+                rgba[dstIdx + 1] = normalizePixelToByte(typedView[srcIdx + 1] ?? 0, dtype);
+                rgba[dstIdx + 2] = normalizePixelToByte(typedView[srcIdx + 2] ?? 0, dtype);
+                rgba[dstIdx + 3] = 255;
+            } else {
+                rgba[dstIdx] = normalizePixelToByte(typedView[srcIdx] ?? 0, dtype);
+                rgba[dstIdx + 1] = normalizePixelToByte(typedView[srcIdx + 1] ?? 0, dtype);
+                rgba[dstIdx + 2] = normalizePixelToByte(typedView[srcIdx + 2] ?? 0, dtype);
+                rgba[dstIdx + 3] = normalizePixelToByte(typedView[srcIdx + 3] ?? 255, dtype);
+            }
+        }
+    }
+
+    // Use native browser canvas compression when available (50x smaller than stored PNG)
+    if (typeof document !== 'undefined' && typeof ImageData !== 'undefined') {
+        try {
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            if (ctx) {
+                ctx.putImageData(new ImageData(rgba, width, height), 0, 0);
+                return canvas.toDataURL(channels === 3 || channels === 1 ? 'image/jpeg' : 'image/png', 0.9);
+            }
+        } catch {
+            // Fall through to pure-JS PNG encoder
+        }
     }
 
     const rowStride = 1 + width * 4;
     const raw = new Uint8Array(rowStride * height);
-
     for (let y = 0; y < height; y++) {
         const rowOffset = y * rowStride;
         raw[rowOffset] = 0;
-        for (let x = 0; x < width; x++) {
-            const srcIdx = (y * width + x) * channels;
-            const dstIdx = rowOffset + 1 + x * 4;
-
-            if (channels === 1) {
-                const v = normalizePixelToByte(typedView[srcIdx] ?? 0, dtype);
-                raw[dstIdx] = v;
-                raw[dstIdx + 1] = v;
-                raw[dstIdx + 2] = v;
-                raw[dstIdx + 3] = 255;
-            } else if (channels === 2) {
-                const v = normalizePixelToByte(typedView[srcIdx] ?? 0, dtype);
-                const a = normalizePixelToByte(typedView[srcIdx + 1] ?? 255, dtype);
-                raw[dstIdx] = v;
-                raw[dstIdx + 1] = v;
-                raw[dstIdx + 2] = v;
-                raw[dstIdx + 3] = a;
-            } else if (channels === 3) {
-                raw[dstIdx] = normalizePixelToByte(typedView[srcIdx] ?? 0, dtype);
-                raw[dstIdx + 1] = normalizePixelToByte(typedView[srcIdx + 1] ?? 0, dtype);
-                raw[dstIdx + 2] = normalizePixelToByte(typedView[srcIdx + 2] ?? 0, dtype);
-                raw[dstIdx + 3] = 255;
-            } else {
-                raw[dstIdx] = normalizePixelToByte(typedView[srcIdx] ?? 0, dtype);
-                raw[dstIdx + 1] = normalizePixelToByte(typedView[srcIdx + 1] ?? 0, dtype);
-                raw[dstIdx + 2] = normalizePixelToByte(typedView[srcIdx + 2] ?? 0, dtype);
-                raw[dstIdx + 3] = normalizePixelToByte(typedView[srcIdx + 3] ?? 255, dtype);
-            }
-        }
+        raw.set(rgba.subarray(y * width * 4, (y + 1) * width * 4), rowOffset + 1);
     }
 
     const ihdr = new Uint8Array(13);

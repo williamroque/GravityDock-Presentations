@@ -57,7 +57,6 @@ export class PresentationRenderNode extends RenderNode {
         const deck = buildPresentationDeck(slides, theme, title);
 
         return {
-            Deck: deck,
             ...deck
         };
     }

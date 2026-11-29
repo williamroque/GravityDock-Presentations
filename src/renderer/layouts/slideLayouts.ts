@@ -120,11 +120,13 @@ export function renderSlideToHtml(
                     </div>
                 `;
             } else {
+                const mediaHtml = media ? `<div class='pres-title-centered-media'>${renderMediaHtml(media)}</div>` : '';
                 inner = `
                     <div class='pres-title-centered'>
                         ${kicker}
                         <h1 class='pres-hero-title'>${title}</h1>
                         ${subtitle}
+                        ${mediaHtml}
                         ${meta}
                     </div>
                 `;

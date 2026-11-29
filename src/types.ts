@@ -103,7 +103,6 @@ export interface PresentationDeckPayload {
     height: number;
     css: string;
     slides: RenderedSlide[];
-    fullHtml: string;
 }
 
 export function isSlideSpec(val: unknown): val is SlideSpec {
