@@ -1,0 +1,30 @@
+{
+  "id": "com.gravitydock.presentations",
+  "name": "Presentations",
+  "version": "1.0.0",
+  "description": "Dynamic PowerPoint-style slide decks, Markdown-to-slide parsing, Space Theme integration, live presentation preview, and PDF export.",
+  "main": "dist/index.js",
+  "permissions": [
+    "fs"
+  ],
+  "ioTypes": [
+    {
+      "id": "presentations:slide",
+      "label": "Slide",
+      "color": "#f43f5e"
+    },
+    {
+      "id": "presentations:slide-array",
+      "label": "Slide Array",
+      "elementType": "presentations:slide",
+      "compatibleWith": ["core:array"],
+      "color": "#f43f5e"
+    },
+    {
+      "id": "presentations:deck",
+      "label": "Presentation Deck",
+      "compatibleWith": ["core:render"],
+      "color": "#e11d48"
+    }
+  ]
+}
