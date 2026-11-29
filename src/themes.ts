@@ -92,6 +92,7 @@ export const PresentationThemeSections: ThemeSection[] = [
 
 function stripCustomPrefix(val: unknown, fallback: string): string {
     if (typeof val !== 'string' || !val.trim()) return fallback;
+    if (val.startsWith('theme:') || val === '#00000000') return fallback;
     return val.startsWith('custom:') ? val.slice(7).trim() || fallback : val.trim();
 }
 

@@ -22,7 +22,7 @@ function buildStyleProperties(): PropertyDefinition[] {
                 type: 'style',
                 styleType,
                 category: 'style',
-                defaultValue: '',
+                defaultValue: `theme:com.gravitydock.presentations.${v.key}`,
                 options: v.options
             });
         }
