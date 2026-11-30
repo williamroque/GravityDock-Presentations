@@ -7,7 +7,8 @@ export type SlideLayout =
     | 'grid'
     | 'metrics'
     | 'quote'
-    | 'toc';
+    | 'toc'
+    | 'poster';
 
 export type SlideSurface = 'default' | 'accent' | 'inverted' | 'dark' | 'light';
 
@@ -83,6 +84,11 @@ export interface PresentationThemeTokens {
     showSlideNumbers: boolean;
     padding: number;
     cornerRadius: number;
+    posterGap: number;
+    posterCellPadding: number;
+    posterCellBg: string;
+    posterBorderWidth: number;
+    posterFontSize: number;
 }
 
 export interface RenderedSlide {
@@ -131,4 +137,78 @@ let slideCounter = 0;
 export function nextSlideId(prefix: string): string {
     slideCounter += 1;
     return `${prefix}-${slideCounter}`;
+}
+
+export type PosterHorizontalAlign = 'left' | 'center' | 'right';
+export type PosterVerticalAlign = 'top' | 'center' | 'bottom';
+export type PosterRowVerticalAlign = 'stretch' | 'top' | 'center' | 'bottom';
+export type PosterSpaceDistribution = 'end' | 'start' | 'between' | 'evenly';
+
+export interface PosterCellStyle {
+    backgroundColor?: string;
+    color?: string;
+    headingColor?: string;
+    fontFamily?: string;
+    headingFont?: string;
+    fontSize?: number;
+    fontWeight?: string;
+    fontStyle?: string;
+    borderColor?: string;
+    borderWidth?: number;
+    borderRadius?: number;
+    padding?: number;
+}
+
+export interface PosterRowStyle {
+    backgroundColor?: string;
+    borderColor?: string;
+    borderWidth?: number;
+    borderRadius?: number;
+    padding?: number;
+}
+
+export interface PosterSlideStyle {
+    backgroundColor?: string;
+    padding?: number;
+    gap?: number;
+}
+
+export interface PosterCellSpec {
+    __posterCell: 1;
+    id: string;
+    kind: 'markdown' | 'image' | 'query';
+    width: number;
+    horizontalAlign: PosterHorizontalAlign;
+    verticalAlign: PosterVerticalAlign;
+    markdown?: string;
+    media?: MediaRef | null;
+    fit?: 'contain' | 'cover';
+    query?: QueryRenderPayload | null;
+    style?: PosterCellStyle;
+}
+
+export interface PosterRowSpec {
+    __posterRow: 1;
+    id: string;
+    height: number;
+    horizontalAlign: PosterHorizontalAlign;
+    verticalAlign: PosterRowVerticalAlign;
+    spaceDistribution: PosterSpaceDistribution;
+    cells: PosterCellSpec[];
+    style?: PosterRowStyle;
+}
+
+export function isPosterCellSpec(val: unknown): val is PosterCellSpec {
+    return Boolean(val && typeof val === 'object' && (val as any).__posterCell === 1);
+}
+
+export function isPosterRowSpec(val: unknown): val is PosterRowSpec {
+    return Boolean(val && typeof val === 'object' && (val as any).__posterRow === 1);
+}
+
+let posterCounter = 0;
+
+export function nextPosterId(prefix: string): string {
+    posterCounter += 1;
+    return `${prefix}-${posterCounter}`;
 }

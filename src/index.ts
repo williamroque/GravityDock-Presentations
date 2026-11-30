@@ -13,6 +13,17 @@ import { TocSlideNode } from './nodes/TocSlideNode';
 import { CombineSlidesNode } from './nodes/CombineSlidesNode';
 import { InterleaveSlidesNode } from './nodes/InterleaveSlidesNode';
 import { PresentationRenderNode } from './nodes/PresentationRenderNode';
+import { PosterMarkdownCellNode } from './nodes/PosterMarkdownCellNode';
+import { PosterImageCellNode } from './nodes/PosterImageCellNode';
+import { PosterQueryCellNode } from './nodes/PosterQueryCellNode';
+import { PosterRowNode } from './nodes/PosterRowNode';
+import { PosterTitleRowNode } from './nodes/PosterTitleRowNode';
+import { PosterSplitRowNode } from './nodes/PosterSplitRowNode';
+import { PosterQueryInsightsRowNode } from './nodes/PosterQueryInsightsRowNode';
+import { PosterThreeColumnRowNode } from './nodes/PosterThreeColumnRowNode';
+import { PosterBannerRowNode } from './nodes/PosterBannerRowNode';
+import { PosterFooterRowNode } from './nodes/PosterFooterRowNode';
+import { PosterSlideNode } from './nodes/PosterSlideNode';
 
 declare const gravityDock: GravityDockAPI;
 
@@ -29,7 +40,18 @@ const nodes = [
     new TocSlideNode(),
     new CombineSlidesNode(),
     new InterleaveSlidesNode(),
-    new PresentationRenderNode()
+    new PresentationRenderNode(),
+    new PosterMarkdownCellNode(),
+    new PosterImageCellNode(),
+    new PosterQueryCellNode(),
+    new PosterRowNode(),
+    new PosterTitleRowNode(),
+    new PosterSplitRowNode(),
+    new PosterQueryInsightsRowNode(),
+    new PosterThreeColumnRowNode(),
+    new PosterBannerRowNode(),
+    new PosterFooterRowNode(),
+    new PosterSlideNode()
 ];
 
 const serializableNodes = nodes.map(n => ({

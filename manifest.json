@@ -25,6 +25,16 @@
       "label": "Presentation Deck",
       "compatibleWith": ["core:render"],
       "color": "#e11d48"
+    },
+    {
+      "id": "presentations:poster-cell",
+      "label": "Poster Cell",
+      "color": "#fb7185"
+    },
+    {
+      "id": "presentations:poster-row",
+      "label": "Poster Row",
+      "color": "#f43f5e"
     }
   ]
 }

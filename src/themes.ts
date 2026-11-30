@@ -87,6 +87,17 @@ export const PresentationThemeSections: ThemeSection[] = [
             { key: 'presPadding', label: 'Slide Padding (px)', type: 'number', defaultValue: '88', section: 'Presentations: Layout & Chrome', packageId: PKG_ID },
             { key: 'presCornerRadius', label: 'Corner Radius (px)', type: 'number', defaultValue: '16', section: 'Presentations: Layout & Chrome', packageId: PKG_ID }
         ]
+    },
+    {
+        name: 'Presentations: Poster',
+        packageId: PKG_ID,
+        variables: [
+            { key: 'presPosterGap', label: 'Poster Gap (px)', type: 'number', defaultValue: '16', section: 'Presentations: Poster', packageId: PKG_ID },
+            { key: 'presPosterCellPadding', label: 'Poster Cell Padding (px)', type: 'number', defaultValue: '24', section: 'Presentations: Poster', packageId: PKG_ID },
+            { key: 'presPosterCellBg', label: 'Poster Cell Background', type: 'color', defaultValue: '#f8fafc', section: 'Presentations: Poster', packageId: PKG_ID },
+            { key: 'presPosterBorderWidth', label: 'Poster Cell Border Width (px)', type: 'number', defaultValue: '1', section: 'Presentations: Poster', packageId: PKG_ID },
+            { key: 'presPosterFontSize', label: 'Poster Base Font Size (px)', type: 'number', defaultValue: '22', section: 'Presentations: Poster', packageId: PKG_ID }
+        ]
     }
 ];
 
@@ -140,7 +151,12 @@ export function resolvePresentationTheme(props: Record<string, any> = {}): Prese
         headerColor: stripCustomPrefix(props.presHeaderColor, '#0f172a'),
         showSlideNumbers,
         padding: Math.max(24, Math.min(180, parseNumber(props.presPadding, 88))),
-        cornerRadius: Math.max(0, Math.min(48, parseNumber(props.presCornerRadius, 16)))
+        cornerRadius: Math.max(0, Math.min(48, parseNumber(props.presCornerRadius, 16))),
+        posterGap: Math.max(0, Math.min(120, parseNumber(props.presPosterGap, 16))),
+        posterCellPadding: Math.max(0, Math.min(160, parseNumber(props.presPosterCellPadding, 24))),
+        posterCellBg: stripCustomPrefix(props.presPosterCellBg, '#f8fafc'),
+        posterBorderWidth: Math.max(0, Math.min(24, parseNumber(props.presPosterBorderWidth, 1))),
+        posterFontSize: Math.max(10, Math.min(96, parseNumber(props.presPosterFontSize, 22)))
     };
 }
 

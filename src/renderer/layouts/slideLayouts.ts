@@ -2,6 +2,7 @@ import type { MediaRef, PresentationThemeTokens, SlideSpec } from '../../types';
 import { escapeHtml, renderMarkdownToHtml } from '../../markdown/parser';
 import { isQueryRenderPayload, renderQueryPayloadToHtml } from '../queryRenderHtml';
 import { getContrastTextColor } from '../../themes';
+import { renderPosterSlideHtml } from '../../poster/posterRenderer';
 
 function renderMediaHtml(media: MediaRef | null | undefined, extraClass = ''): string {
     if (!media) return '';
@@ -404,6 +405,11 @@ export function renderSlideToHtml(
                     <div class='pres-toc-grid'>${tocHtml}</div>
                 </div>
             `;
+            break;
+        }
+
+        case 'poster': {
+            inner = renderPosterSlideHtml(s, theme);
             break;
         }
     }
