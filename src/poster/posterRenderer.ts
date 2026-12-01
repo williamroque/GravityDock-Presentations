@@ -30,25 +30,55 @@ function mapVAlignToFlex(align: PosterVerticalAlign | PosterRowVerticalAlign): s
     return 'stretch';
 }
 
-function renderPosterMedia(media: MediaRef | null | undefined, fit: 'contain' | 'cover'): string {
+function applySvgFitAndAlign(
+    svgMarkup: string,
+    fit: 'contain' | 'cover',
+    hAlign: PosterHorizontalAlign,
+    vAlign: PosterVerticalAlign
+): string {
+    const x = hAlign === 'left' ? 'xMin' : hAlign === 'right' ? 'xMax' : 'xMid';
+    const y = vAlign === 'top' ? 'YMin' : vAlign === 'bottom' ? 'YMax' : 'YMid';
+    const mode = fit === 'cover' ? 'slice' : 'meet';
+    const par = `${x}${y} ${mode}`;
+
+    return svgMarkup.replace(/<svg\b([^>]*)>/i, (_match, attrs: string) => {
+        if (/preserveAspectRatio\s*=/i.test(attrs)) {
+            const updated = attrs.replace(/preserveAspectRatio\s*=\s*(['"])[^'"]*\1/i, `preserveAspectRatio='${par}'`);
+            return `<svg${updated}>`;
+        }
+        return `<svg preserveAspectRatio='${par}'${attrs}>`;
+    });
+}
+
+function renderPosterMedia(
+    media: MediaRef | null | undefined,
+    fit: 'contain' | 'cover',
+    hAlign: PosterHorizontalAlign,
+    vAlign: PosterVerticalAlign
+): string {
     if (!media) return '';
     if (media.kind === 'svg') {
-        return `<div class='pres-poster-media-svg pres-poster-fit-${fit}'>${media.src}</div>`;
+        const svgHtml = applySvgFitAndAlign(media.src, fit, hAlign, vAlign);
+        return `<div class='pres-poster-media-svg'>${svgHtml}</div>`;
     }
     const alt = escapeHtml(media.alt || '');
-    return `<img class='pres-poster-media-img pres-poster-fit-${fit}' src='${escapeHtml(media.src)}' alt='${alt}' />`;
+    const imgStyle = `object-position:${hAlign} ${vAlign}`;
+    return `<img class='pres-poster-media-img pres-poster-fit-${fit}' src='${escapeHtml(media.src)}' alt='${alt}' style='${imgStyle}' />`;
 }
 
 function renderCellContent(cell: PosterCellSpec): string {
     if (cell.kind === 'markdown') {
-        return `<div class='pres-poster-md'>${renderMarkdownToHtml(cell.markdown || '')}</div>`;
+        return `<div class='pres-poster-cell-inner'><div class='pres-poster-md'>${renderMarkdownToHtml(cell.markdown || '')}</div></div>`;
     }
     if (cell.kind === 'image') {
-        return renderPosterMedia(cell.media, cell.fit === 'cover' ? 'cover' : 'contain');
+        const fit = cell.fit === 'cover' ? 'cover' : 'contain';
+        const mediaHtml = renderPosterMedia(cell.media, fit, cell.horizontalAlign, cell.verticalAlign);
+        const boxStyle = `justify-content:${mapHAlignToFlex(cell.horizontalAlign)};align-items:${mapVAlignToFlex(cell.verticalAlign)}`;
+        return `<div class='pres-poster-media-box' style='${boxStyle}'>${mediaHtml}</div>`;
     }
     if (cell.kind === 'query') {
         if (cell.query && isQueryRenderPayload(cell.query)) {
-            return `<div class='pres-poster-query'>${renderQueryPayloadToHtml(cell.query)}</div>`;
+            return `<div class='pres-poster-cell-inner'><div class='pres-poster-query'>${renderQueryPayloadToHtml(cell.query)}</div></div>`;
         }
         return '';
     }
@@ -128,7 +158,7 @@ function buildCellHtml(pc: PlacedCell, theme: PresentationThemeTokens): string {
     return `
         <div class='pres-poster-cell-slot' style='${escapeHtml(slotStyle)}'>
             <div class='pres-poster-cell' style='${escapeHtml(cellCssParts.join(';'))}'>
-                <div class='pres-poster-cell-inner'>${content}</div>
+                ${content}
             </div>
         </div>
     `;

@@ -668,26 +668,37 @@ code {
 .pres-poster-md ol:last-child { margin-bottom: 0; }
 .pres-poster-md ul,
 .pres-poster-md ol { margin: 0 0 0.55em 0; padding-left: 1.25em; }
-.pres-poster-media-img {
-    display: block;
-    max-width: 100%;
-    max-height: 100%;
+.pres-poster-media-box {
+    display: flex;
     width: 100%;
     height: 100%;
+    overflow: hidden;
+}
+.pres-poster-media-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
 }
 .pres-poster-media-svg {
     display: flex;
-    align-items: center;
-    justify-content: center;
     width: 100%;
     height: 100%;
+    overflow: hidden;
 }
 .pres-poster-media-svg svg {
+    width: 100%;
+    height: 100%;
     max-width: 100%;
     max-height: 100%;
 }
-.pres-poster-fit-contain { object-fit: contain; }
-.pres-poster-fit-cover { object-fit: cover; }
+.pres-poster-fit-contain {
+    object-fit: contain;
+}
+.pres-poster-fit-cover {
+    object-fit: cover;
+}
 .pres-poster-query {
     width: 100%;
     overflow: hidden;
