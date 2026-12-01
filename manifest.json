@@ -5,7 +5,7 @@
   "description": "Dynamic PowerPoint-style slide decks, Markdown-to-slide parsing, Space Theme integration, live presentation preview, and PDF export.",
   "main": "dist/index.js",
   "permissions": [
-    "fs"
+    "fs:read"
   ],
   "ioTypes": [
     {
