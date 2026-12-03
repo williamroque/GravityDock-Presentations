@@ -1,6 +1,10 @@
 import type { PropertyDefinition } from '@gravitydock/types';
 import {
     nextPosterId,
+    type PosterArrowAnchor,
+    type PosterArrowCurve,
+    type PosterArrowHeadStyle,
+    type PosterArrowLineStyle,
     type PosterCellSpec,
     type PosterCellStyle,
     type PosterHorizontalAlign,
@@ -79,6 +83,56 @@ export function posterCellLayoutProperties(defaultWidth = 50): PropertyDefinitio
     ];
 }
 
+export function normalizeArrowAnchor(val: unknown, fallback: PosterArrowAnchor = 'W'): PosterArrowAnchor {
+    return val === 'N' || val === 'NE' || val === 'E' || val === 'SE' || val === 'S' || val === 'SW' || val === 'W' || val === 'NW'
+        ? val
+        : fallback;
+}
+
+export function normalizeArrowCurve(val: unknown, fallback: PosterArrowCurve = 'straight'): PosterArrowCurve {
+    return val === 'straight' || val === 'bezier' || val === 'elbow' ? val : fallback;
+}
+
+export function normalizeArrowHeadStyle(val: unknown, fallback: PosterArrowHeadStyle = 'none'): PosterArrowHeadStyle {
+    return val === 'none' || val === 'filled-arrow' || val === 'empty-arrow' || val === 'line-arrow' || val === 'disk' || val === 'circle' || val === 'diamond'
+        ? val
+        : fallback;
+}
+
+export function normalizeArrowLineStyle(val: unknown, fallback: PosterArrowLineStyle = 'solid'): PosterArrowLineStyle {
+    return val === 'solid' || val === 'dashed' || val === 'dotted' ? val : fallback;
+}
+
+export function posterArrowContainerStyleProperties(): PropertyDefinition[] {
+    return [
+        { name: 'backgroundColor', label: 'Background Color', type: 'style', styleType: 'color', category: 'style', defaultValue: 'transparent' },
+        { name: 'borderColor', label: 'Border Color', type: 'style', styleType: 'color', category: 'style', defaultValue: `${PKG_THEME}.presBorderColor` },
+        { name: 'borderWidth', label: 'Border Width (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: 0 },
+        { name: 'borderRadius', label: 'Corner Radius (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: `${PKG_THEME}.presCornerRadius` },
+        { name: 'padding', label: 'Padding (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: 0 }
+    ];
+}
+
+export function posterArrowStyleProperties(): PropertyDefinition[] {
+    return [
+        { name: 'lineColor', label: 'Line Color', type: 'style', styleType: 'color', category: 'style', defaultValue: `${PKG_THEME}.presAccentColor` },
+        { name: 'lineWidth', label: 'Line Width (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: 3 },
+        {
+            name: 'lineStyle',
+            label: 'Line Style',
+            type: 'style',
+            styleType: 'select',
+            category: 'style',
+            defaultValue: 'solid',
+            options: [
+                { label: 'Solid', value: 'solid' },
+                { label: 'Dashed', value: 'dashed' },
+                { label: 'Dotted', value: 'dotted' }
+            ]
+        }
+    ];
+}
+
 export function posterCellContainerStyleProperties(): PropertyDefinition[] {
     return [
         { name: 'backgroundColor', label: 'Background Color', type: 'style', styleType: 'color', category: 'style', defaultValue: `${PKG_THEME}.presPosterCellBg` },
@@ -86,6 +140,13 @@ export function posterCellContainerStyleProperties(): PropertyDefinition[] {
         { name: 'borderWidth', label: 'Border Width (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: `${PKG_THEME}.presPosterBorderWidth` },
         { name: 'borderRadius', label: 'Corner Radius (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: `${PKG_THEME}.presCornerRadius` },
         { name: 'padding', label: 'Padding (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: `${PKG_THEME}.presPosterCellPadding` }
+    ];
+}
+
+export function posterCellOffsetStyleProperties(): PropertyDefinition[] {
+    return [
+        { name: 'offsetX', label: 'Content X Offset (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: 0, step: 1 },
+        { name: 'offsetY', label: 'Content Y Offset (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: 0, step: 1 }
     ];
 }
 
@@ -182,7 +243,9 @@ export function extractCellStyle(properties: Record<string, any>, includeTypogra
         borderColor: resolveStyleString(properties.borderColor),
         borderWidth: resolveStyleNumber(properties.borderWidth, 0, 24),
         borderRadius: resolveStyleNumber(properties.borderRadius, 0, 64),
-        padding: resolveStyleNumber(properties.padding, 0, 160)
+        padding: resolveStyleNumber(properties.padding, 0, 160),
+        offsetX: resolveStyleNumber(properties.offsetX, -2000, 2000),
+        offsetY: resolveStyleNumber(properties.offsetY, -2000, 2000)
     };
     if (includeTypography) {
         style.fontFamily = resolveStyleString(properties.fontFamily);
@@ -202,7 +265,9 @@ export function extractRowStyle(properties: Record<string, any>): PosterRowStyle
         borderColor: resolveStyleString(properties.borderColor),
         borderWidth: resolveStyleNumber(properties.borderWidth, 0, 24),
         borderRadius: resolveStyleNumber(properties.borderRadius, 0, 64),
-        padding: resolveStyleNumber(properties.padding, 0, 160)
+        padding: resolveStyleNumber(properties.padding, 0, 160),
+        offsetX: resolveStyleNumber(properties.offsetX, -2000, 2000),
+        offsetY: resolveStyleNumber(properties.offsetY, -2000, 2000)
     };
 }
 

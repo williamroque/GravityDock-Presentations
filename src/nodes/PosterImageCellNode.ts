@@ -8,7 +8,8 @@ import {
     normalizeHorizontalAlign,
     normalizeVerticalAlign,
     posterCellContainerStyleProperties,
-    posterCellLayoutProperties
+    posterCellLayoutProperties,
+    posterCellOffsetStyleProperties
 } from '../poster/posterHelpers';
 import { nextPosterId, type PosterCellSpec } from '../types';
 
@@ -48,7 +49,8 @@ export class PosterImageCellNode extends BaseNode {
             ]
         },
         ...posterCellLayoutProperties(50),
-        ...posterCellContainerStyleProperties()
+        ...posterCellContainerStyleProperties(),
+        ...posterCellOffsetStyleProperties()
     ];
 
     async evaluate(inputs: Record<string, any>, properties: Record<string, any>): Promise<Record<string, any>> {

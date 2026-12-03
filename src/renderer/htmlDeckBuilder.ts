@@ -703,6 +703,21 @@ code {
     width: 100%;
     overflow: hidden;
 }
+.pres-poster-cell-arrow {
+    overflow: visible;
+}
+.pres-poster-arrow-box {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    overflow: visible;
+}
+.pres-poster-arrow-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+}
 `;
 }
 

@@ -16,6 +16,7 @@ import { PresentationRenderNode } from './nodes/PresentationRenderNode';
 import { PosterMarkdownCellNode } from './nodes/PosterMarkdownCellNode';
 import { PosterImageCellNode } from './nodes/PosterImageCellNode';
 import { PosterQueryCellNode } from './nodes/PosterQueryCellNode';
+import { PosterArrowCellNode } from './nodes/PosterArrowCellNode';
 import { PosterRowNode } from './nodes/PosterRowNode';
 import { PosterTitleRowNode } from './nodes/PosterTitleRowNode';
 import { PosterSplitRowNode } from './nodes/PosterSplitRowNode';
@@ -44,6 +45,7 @@ const nodes = [
     new PosterMarkdownCellNode(),
     new PosterImageCellNode(),
     new PosterQueryCellNode(),
+    new PosterArrowCellNode(),
     new PosterRowNode(),
     new PosterTitleRowNode(),
     new PosterSplitRowNode(),

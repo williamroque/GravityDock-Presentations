@@ -8,6 +8,7 @@ import {
     normalizeVerticalAlign,
     posterCellContainerStyleProperties,
     posterCellLayoutProperties,
+    posterCellOffsetStyleProperties,
     posterCellTypographyProperties
 } from '../poster/posterHelpers';
 import { nextPosterId, type PosterCellSpec } from '../types';
@@ -30,7 +31,8 @@ export class PosterMarkdownCellNode extends BaseNode {
         { name: 'content', label: 'Markdown Content', type: 'text', defaultValue: '' },
         ...posterCellLayoutProperties(50),
         ...posterCellTypographyProperties(),
-        ...posterCellContainerStyleProperties()
+        ...posterCellContainerStyleProperties(),
+        ...posterCellOffsetStyleProperties()
     ];
 
     async evaluate(inputs: Record<string, any>, properties: Record<string, any>): Promise<Record<string, any>> {

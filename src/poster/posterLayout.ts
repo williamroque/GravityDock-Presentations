@@ -81,44 +81,57 @@ function distributeIntervals(
     return result;
 }
 
-function deduplicateRowCells(cells: PosterCellSpec[]): PosterCellSpec[] {
+interface RowCellEntry {
+    cell: PosterCellSpec;
+    width: number;
+}
+
+function deduplicateRowCells(cells: PosterCellSpec[]): RowCellEntry[] {
     const seen = new Set<string>();
-    const out: PosterCellSpec[] = [];
+    const out: RowCellEntry[] = [];
     for (const cell of cells) {
+        const last = out[out.length - 1];
+        if (last && last.cell.id === cell.id) {
+            last.width += Math.max(0, cell.width);
+            continue;
+        }
         if (seen.has(cell.id)) continue;
         seen.add(cell.id);
-        out.push(cell);
+        out.push({ cell, width: Math.max(0, cell.width) });
     }
     return out;
 }
 
-function resolveCoupledHorizontalPositions(rowCellsList: PosterCellSpec[][]): Map<string, number> {
-    const cellMap = new Map<string, PosterCellSpec>();
-    const adj = new Map<string, Set<string>>();
+function resolveCoupledHorizontalPositions(rowCellsList: RowCellEntry[][]): Map<string, number> {
+    const cellIds = new Set<string>();
+    const adj = new Map<string, Array<{ target: string; width: number }>>();
     const inDeg = new Map<string, number>();
 
-    for (const cells of rowCellsList) {
-        for (const c of cells) {
-            if (!cellMap.has(c.id)) {
-                cellMap.set(c.id, c);
-                adj.set(c.id, new Set());
-                inDeg.set(c.id, 0);
+    for (const entries of rowCellsList) {
+        for (const entry of entries) {
+            if (!cellIds.has(entry.cell.id)) {
+                cellIds.add(entry.cell.id);
+                adj.set(entry.cell.id, []);
+                inDeg.set(entry.cell.id, 0);
             }
         }
-        for (let i = 0; i < cells.length - 1; i++) {
-            const u = cells[i].id;
-            const v = cells[i + 1].id;
-            const neighbors = adj.get(u)!;
-            if (!neighbors.has(v)) {
-                neighbors.add(v);
+        for (let i = 0; i < entries.length - 1; i++) {
+            const u = entries[i].cell.id;
+            const v = entries[i + 1].cell.id;
+            const edges = adj.get(u)!;
+            const existingEdge = edges.find(e => e.target === v);
+            if (!existingEdge) {
+                edges.push({ target: v, width: entries[i].width });
                 inDeg.set(v, (inDeg.get(v) || 0) + 1);
+            } else if (entries[i].width > existingEdge.width) {
+                existingEdge.width = entries[i].width;
             }
         }
     }
 
     // Kahn's topological sort; break any cycle gracefully by picking remaining nodes
     const minX = new Map<string, number>();
-    for (const id of cellMap.keys()) {
+    for (const id of cellIds) {
         minX.set(id, 0);
     }
 
@@ -128,9 +141,9 @@ function resolveCoupledHorizontalPositions(rowCellsList: PosterCellSpec[][]): Ma
     }
 
     const visited = new Set<string>();
-    while (visited.size < cellMap.size) {
+    while (visited.size < cellIds.size) {
         if (queue.length === 0) {
-            for (const id of cellMap.keys()) {
+            for (const id of cellIds) {
                 if (!visited.has(id)) {
                     queue.push(id);
                     break;
@@ -141,16 +154,17 @@ function resolveCoupledHorizontalPositions(rowCellsList: PosterCellSpec[][]): Ma
         if (visited.has(u)) continue;
         visited.add(u);
 
-        const uEnd = (minX.get(u) || 0) + cellMap.get(u)!.width;
-        for (const v of adj.get(u) || []) {
-            if (visited.has(v)) continue;
-            if (uEnd > (minX.get(v) || 0)) {
-                minX.set(v, uEnd);
+        const uStart = minX.get(u) || 0;
+        for (const edge of adj.get(u) || []) {
+            if (visited.has(edge.target)) continue;
+            const uEnd = uStart + edge.width;
+            if (uEnd > (minX.get(edge.target) || 0)) {
+                minX.set(edge.target, uEnd);
             }
-            const nextDeg = (inDeg.get(v) || 0) - 1;
-            inDeg.set(v, nextDeg);
+            const nextDeg = (inDeg.get(edge.target) || 0) - 1;
+            inDeg.set(edge.target, nextDeg);
             if (nextDeg <= 0) {
-                queue.push(v);
+                queue.push(edge.target);
             }
         }
     }
@@ -184,9 +198,9 @@ export function computePosterLayout(
 
     // Count in how many kept rows each cell appears
     const cellRowCounts = new Map<string, number>();
-    for (const cells of rowCellsList) {
-        for (const c of cells) {
-            cellRowCounts.set(c.id, (cellRowCounts.get(c.id) || 0) + 1);
+    for (const entries of rowCellsList) {
+        for (const entry of entries) {
+            cellRowCounts.set(entry.cell.id, (cellRowCounts.get(entry.cell.id) || 0) + 1);
         }
     }
 
@@ -196,19 +210,19 @@ export function computePosterLayout(
 
     for (let rIdx = 0; rIdx < placedRows.length; rIdx++) {
         const row = placedRows[rIdx].row;
-        const cells = rowCellsList[rIdx];
-        const hasSharedCell = cells.some(c => (cellRowCounts.get(c.id) || 0) > 1);
+        const entries = rowCellsList[rIdx];
+        const hasSharedCell = entries.some(e => (cellRowCounts.get(e.cell.id) || 0) > 1);
 
         if (!hasSharedCell) {
             const hSlots = distributeIntervals(
-                cells.map(c => c.width),
+                entries.map(e => e.width),
                 100,
                 row.spaceDistribution,
                 row.horizontalAlign
             );
             cellPlacementsByRow.push(
                 hSlots.map((slot, cIdx) => ({
-                    cell: cells[cIdx],
+                    cell: entries[cIdx].cell,
                     x: slot.start,
                     width: slot.size,
                     clippedX: slot.clipped
@@ -220,15 +234,15 @@ export function computePosterLayout(
         // Coupled row: respect topological minX for shared alignment, and clip at 100%
         const rowPlacements: Array<{ cell: PosterCellSpec; x: number; width: number; clippedX: boolean }> = [];
         let cursor = 0;
-        for (const cell of cells) {
-            const x = Math.max(cursor, coupledMinX.get(cell.id) || 0);
+        for (const entry of entries) {
+            const x = Math.max(cursor, coupledMinX.get(entry.cell.id) || 0);
             if (x >= 100) break;
-            if (x + cell.width > 100) {
-                rowPlacements.push({ cell, x, width: 100 - x, clippedX: true });
+            if (x + entry.width > 100) {
+                rowPlacements.push({ cell: entry.cell, x, width: 100 - x, clippedX: true });
                 break;
             }
-            rowPlacements.push({ cell, x, width: cell.width, clippedX: false });
-            cursor = x + cell.width;
+            rowPlacements.push({ cell: entry.cell, x, width: entry.width, clippedX: false });
+            cursor = x + entry.width;
         }
         cellPlacementsByRow.push(rowPlacements);
     }
@@ -255,10 +269,15 @@ export function computePosterLayout(
                     rowVerticalAlign: pr.row.verticalAlign
                 });
             } else {
+                const left = Math.min(existing.x, item.x);
+                const right = Math.max(existing.x + existing.width, item.x + item.width);
                 const top = Math.min(existing.y, pr.y);
                 const bottom = Math.max(existing.y + existing.height, pr.y + pr.height);
+                existing.x = left;
+                existing.width = right - left;
                 existing.y = top;
                 existing.height = bottom - top;
+                existing.clippedX = existing.clippedX || item.clippedX;
                 existing.clippedY = existing.clippedY || pr.clipped;
                 existing.mergedRows += 1;
                 existing.rowVerticalAlign = 'stretch';

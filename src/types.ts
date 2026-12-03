@@ -143,6 +143,21 @@ export type PosterHorizontalAlign = 'left' | 'center' | 'right';
 export type PosterVerticalAlign = 'top' | 'center' | 'bottom';
 export type PosterRowVerticalAlign = 'stretch' | 'top' | 'center' | 'bottom';
 export type PosterSpaceDistribution = 'end' | 'start' | 'between' | 'evenly';
+export type PosterArrowAnchor = 'N' | 'NE' | 'E' | 'SE' | 'S' | 'SW' | 'W' | 'NW';
+export type PosterArrowCurve = 'straight' | 'bezier' | 'elbow';
+export type PosterArrowHeadStyle = 'none' | 'filled-arrow' | 'empty-arrow' | 'line-arrow' | 'disk' | 'circle' | 'diamond';
+export type PosterArrowLineStyle = 'solid' | 'dashed' | 'dotted';
+
+export interface PosterArrowSpec {
+    start: PosterArrowAnchor;
+    end: PosterArrowAnchor;
+    curve: PosterArrowCurve;
+    startStyle: PosterArrowHeadStyle;
+    endStyle: PosterArrowHeadStyle;
+    lineStyle?: PosterArrowLineStyle;
+    lineColor?: string;
+    lineWidth?: number;
+}
 
 export interface PosterCellStyle {
     backgroundColor?: string;
@@ -157,6 +172,8 @@ export interface PosterCellStyle {
     borderWidth?: number;
     borderRadius?: number;
     padding?: number;
+    offsetX?: number;
+    offsetY?: number;
 }
 
 export interface PosterRowStyle {
@@ -165,6 +182,8 @@ export interface PosterRowStyle {
     borderWidth?: number;
     borderRadius?: number;
     padding?: number;
+    offsetX?: number;
+    offsetY?: number;
 }
 
 export interface PosterSlideStyle {
@@ -176,7 +195,7 @@ export interface PosterSlideStyle {
 export interface PosterCellSpec {
     __posterCell: 1;
     id: string;
-    kind: 'markdown' | 'image' | 'query';
+    kind: 'markdown' | 'image' | 'query' | 'arrow';
     width: number;
     horizontalAlign: PosterHorizontalAlign;
     verticalAlign: PosterVerticalAlign;
@@ -184,6 +203,7 @@ export interface PosterCellSpec {
     media?: MediaRef | null;
     fit?: 'contain' | 'cover';
     query?: QueryRenderPayload | null;
+    arrow?: PosterArrowSpec;
     style?: PosterCellStyle;
 }
 
