@@ -295,6 +295,9 @@ export async function resolveMediaRef(
         if (obj.type === 'core:svg' && typeof obj.content === 'string') {
             return { kind: 'svg', src: obj.content, alt };
         }
+        if (obj.Render && typeof obj.Render === 'object' && obj.Render !== obj) {
+            return resolveMediaRef(obj.Render, undefined, api, alt);
+        }
         if (typeof obj.path === 'string' && obj.path.trim()) {
             return resolveMediaRef(obj.path, undefined, api, alt);
         }
@@ -306,8 +309,9 @@ export async function resolveMediaRef(
 
     if (!rawStr) return null;
 
-    if (rawStr.startsWith('<svg')) {
-        return { kind: 'svg', src: rawStr, alt };
+    if (/^(?:<\?xml[\s\S]*?\?>\s*)?(?:<!--[\s\S]*?-->\s*)*<svg\b/i.test(rawStr)) {
+        const cleanedSvg = rawStr.replace(/^\s*<\?xml[\s\S]*?\?>\s*/i, '');
+        return { kind: 'svg', src: cleanedSvg, alt };
     }
 
     if (rawStr.startsWith('data:') || rawStr.startsWith('http://') || rawStr.startsWith('https://')) {

@@ -13,6 +13,7 @@ import {
     posterArrowContainerStyleProperties,
     posterArrowStyleProperties,
     posterCellLayoutProperties,
+    posterCellOffsetStyleProperties,
     resolveStyleNumber,
     resolveStyleString
 } from '../poster/posterHelpers';
@@ -93,7 +94,8 @@ export class PosterArrowCellNode extends BaseNode {
         },
         ...posterCellLayoutProperties(20),
         ...posterArrowStyleProperties(),
-        ...posterArrowContainerStyleProperties()
+        ...posterArrowContainerStyleProperties(),
+        ...posterCellOffsetStyleProperties()
     ];
 
     async evaluate(_inputs: Record<string, any>, properties: Record<string, any>): Promise<Record<string, any>> {

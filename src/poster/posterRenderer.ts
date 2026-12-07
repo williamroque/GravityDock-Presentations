@@ -415,7 +415,7 @@ function buildCellHtml(
         `text-align:${cell.horizontalAlign}`
     ];
 
-    if (pc.rowVerticalAlign === 'stretch' || cell.kind === 'arrow') {
+    if (pc.rowVerticalAlign === 'stretch' || cell.kind === 'arrow' || cell.kind === 'image') {
         cellCssParts.push('height:100%');
     } else {
         cellCssParts.push('height:auto;max-height:100%');
@@ -424,9 +424,13 @@ function buildCellHtml(
     const cellW = Math.max(4, (pc.width / 100) * canvasW - gap - 2 * padding);
     const cellH = Math.max(4, (pc.height / 100) * canvasH - gap - 2 * padding);
     const content = renderCellContent(cell, cellW, cellH, theme);
-    const cellClass = cell.kind === 'arrow' ? 'pres-poster-cell pres-poster-cell-arrow' : 'pres-poster-cell';
+    const hasOffset = (s.offsetX ?? 0) !== 0 || (s.offsetY ?? 0) !== 0;
+    const slotClasses = ['pres-poster-cell-slot'];
+    if (isArrow) slotClasses.push('pres-poster-cell-slot-arrow');
+    else if (hasOffset) slotClasses.push('pres-poster-cell-slot-offset');
+    const cellClass = isArrow ? 'pres-poster-cell pres-poster-cell-arrow' : 'pres-poster-cell';
     return `
-        <div class='pres-poster-cell-slot' style='${escapeHtml(slotStyle)}'>
+        <div class='${slotClasses.join(' ')}' style='${escapeHtml(slotStyle)}'>
             <div class='${cellClass}' style='${escapeHtml(cellCssParts.join(';'))}'>
                 ${content}
             </div>

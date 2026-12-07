@@ -146,13 +146,14 @@ let slideCounter = 0;
 
 export function nextSlideId(prefix: string): string {
     slideCounter += 1;
-    return `${prefix}-${slideCounter}`;
+    const rand = Math.random().toString(36).slice(2, 9);
+    return `${prefix}-${Date.now().toString(36)}-${rand}-${slideCounter}`;
 }
 
 export type PosterHorizontalAlign = 'left' | 'center' | 'right';
 export type PosterVerticalAlign = 'top' | 'center' | 'bottom';
 export type PosterRowVerticalAlign = 'stretch' | 'top' | 'center' | 'bottom';
-export type PosterSpaceDistribution = 'end' | 'start' | 'between' | 'evenly';
+export type PosterSpaceDistribution = 'end' | 'start' | 'center' | 'between' | 'evenly';
 export type PosterArrowAnchor = 'N' | 'NE' | 'E' | 'SE' | 'S' | 'SW' | 'W' | 'NW';
 export type PosterArrowCurve = 'straight' | 'bezier' | 'elbow';
 export type PosterArrowHeadStyle = 'none' | 'filled-arrow' | 'empty-arrow' | 'line-arrow' | 'disk' | 'circle' | 'diamond';
@@ -240,5 +241,6 @@ let posterCounter = 0;
 
 export function nextPosterId(prefix: string): string {
     posterCounter += 1;
-    return `${prefix}-${posterCounter}`;
+    const rand = Math.random().toString(36).slice(2, 9);
+    return `${prefix}-${Date.now().toString(36)}-${rand}-${posterCounter}`;
 }

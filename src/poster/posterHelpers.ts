@@ -36,7 +36,7 @@ export function normalizeRowVerticalAlign(val: unknown, fallback: PosterRowVerti
 }
 
 export function normalizeSpaceDistribution(val: unknown, fallback: PosterSpaceDistribution = 'end'): PosterSpaceDistribution {
-    return val === 'start' || val === 'between' || val === 'evenly' || val === 'end' ? val : fallback;
+    return val === 'start' || val === 'center' || val === 'between' || val === 'evenly' || val === 'end' ? val : fallback;
 }
 
 export function resolveStyleString(val: unknown): string | undefined {
@@ -230,6 +230,7 @@ export function posterRowLayoutProperties(defaultHeight = 30): PropertyDefinitio
             options: [
                 { label: 'At End (Pack Start)', value: 'end' },
                 { label: 'At Beginning (Pack End)', value: 'start' },
+                { label: 'Pack Center', value: 'center' },
                 { label: 'In Between', value: 'between' },
                 { label: 'Spread Equally', value: 'evenly' }
             ]

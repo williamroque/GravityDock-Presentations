@@ -38,6 +38,7 @@ export class PosterSlideNode extends BaseNode {
             options: [
                 { label: 'At End (Pack Top)', value: 'end' },
                 { label: 'At Beginning (Pack Bottom)', value: 'start' },
+                { label: 'Pack Center', value: 'center' },
                 { label: 'In Between', value: 'between' },
                 { label: 'Spread Equally', value: 'evenly' }
             ]

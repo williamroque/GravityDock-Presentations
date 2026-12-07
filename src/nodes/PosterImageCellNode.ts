@@ -22,7 +22,7 @@ export class PosterImageCellNode extends BaseNode {
     readonly visible = true;
 
     readonly inputs: InputDefinition[] = [
-        { name: 'Image', acceptsType: ['core:image', 'core:svg', 'core:path', 'core:string'] }
+        { name: 'Image', acceptsType: ['core:image', 'core:svg', 'core:render', 'core:path', 'core:string'] }
     ];
 
     readonly outputs: OutputDefinition[] = [
