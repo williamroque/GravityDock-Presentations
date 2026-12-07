@@ -97,6 +97,7 @@ export class PosterArrowCellNode extends BaseNode {
     ];
 
     async evaluate(_inputs: Record<string, any>, properties: Record<string, any>): Promise<Record<string, any>> {
+        const resolvedLineStyle = resolveStyleString(properties.lineStyle);
         const cell: PosterCellSpec = {
             __posterCell: 1,
             id: nextPosterId('pcell'),
@@ -110,7 +111,7 @@ export class PosterArrowCellNode extends BaseNode {
                 curve: normalizeArrowCurve(properties.curve, 'straight'),
                 startStyle: normalizeArrowHeadStyle(properties.startStyle, 'none'),
                 endStyle: normalizeArrowHeadStyle(properties.endStyle, 'filled-arrow'),
-                lineStyle: normalizeArrowLineStyle(resolveStyleString(properties.lineStyle) ?? properties.lineStyle, 'solid'),
+                lineStyle: resolvedLineStyle ? normalizeArrowLineStyle(resolvedLineStyle, 'solid') : undefined,
                 lineColor: resolveStyleString(properties.lineColor),
                 lineWidth: resolveStyleNumber(properties.lineWidth, 1, 32)
             },

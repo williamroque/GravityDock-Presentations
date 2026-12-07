@@ -89,6 +89,16 @@ export interface PresentationThemeTokens {
     posterCellBg: string;
     posterBorderWidth: number;
     posterFontSize: number;
+    posterFontWeight: string;
+    posterFontStyle: string;
+    posterRowBg: string;
+    posterRowBorderWidth: number;
+    posterRowPadding: number;
+    posterArrowBg: string;
+    posterArrowBorderWidth: number;
+    posterArrowPadding: number;
+    posterArrowLineWidth: number;
+    posterArrowLineStyle: PosterArrowLineStyle;
 }
 
 export interface RenderedSlide {

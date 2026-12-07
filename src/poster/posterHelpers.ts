@@ -105,25 +105,25 @@ export function normalizeArrowLineStyle(val: unknown, fallback: PosterArrowLineS
 
 export function posterArrowContainerStyleProperties(): PropertyDefinition[] {
     return [
-        { name: 'backgroundColor', label: 'Background Color', type: 'style', styleType: 'color', category: 'style', defaultValue: 'transparent' },
+        { name: 'backgroundColor', label: 'Background Color', type: 'style', styleType: 'color', category: 'style', defaultValue: `${PKG_THEME}.presPosterArrowBg` },
         { name: 'borderColor', label: 'Border Color', type: 'style', styleType: 'color', category: 'style', defaultValue: `${PKG_THEME}.presBorderColor` },
-        { name: 'borderWidth', label: 'Border Width (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: 0 },
+        { name: 'borderWidth', label: 'Border Width (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: `${PKG_THEME}.presPosterArrowBorderWidth` },
         { name: 'borderRadius', label: 'Corner Radius (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: `${PKG_THEME}.presCornerRadius` },
-        { name: 'padding', label: 'Padding (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: 0 }
+        { name: 'padding', label: 'Padding (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: `${PKG_THEME}.presPosterArrowPadding` }
     ];
 }
 
 export function posterArrowStyleProperties(): PropertyDefinition[] {
     return [
         { name: 'lineColor', label: 'Line Color', type: 'style', styleType: 'color', category: 'style', defaultValue: `${PKG_THEME}.presAccentColor` },
-        { name: 'lineWidth', label: 'Line Width (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: 3 },
+        { name: 'lineWidth', label: 'Line Width (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: `${PKG_THEME}.presPosterArrowLineWidth` },
         {
             name: 'lineStyle',
             label: 'Line Style',
             type: 'style',
             styleType: 'select',
             category: 'style',
-            defaultValue: 'solid',
+            defaultValue: `${PKG_THEME}.presPosterArrowLineStyle`,
             options: [
                 { label: 'Solid', value: 'solid' },
                 { label: 'Dashed', value: 'dashed' },
@@ -161,7 +161,7 @@ export function posterCellTypographyProperties(): PropertyDefinition[] {
             type: 'style',
             styleType: 'select',
             category: 'style',
-            defaultValue: 'normal',
+            defaultValue: `${PKG_THEME}.presPosterFontWeight`,
             options: [
                 { label: 'Normal', value: 'normal' },
                 { label: 'Medium', value: '500' },
@@ -175,7 +175,7 @@ export function posterCellTypographyProperties(): PropertyDefinition[] {
             type: 'style',
             styleType: 'select',
             category: 'style',
-            defaultValue: 'normal',
+            defaultValue: `${PKG_THEME}.presPosterFontStyle`,
             options: [
                 { label: 'Normal', value: 'normal' },
                 { label: 'Italic', value: 'italic' }
@@ -188,11 +188,11 @@ export function posterCellTypographyProperties(): PropertyDefinition[] {
 
 export function posterRowContainerStyleProperties(): PropertyDefinition[] {
     return [
-        { name: 'backgroundColor', label: 'Row Background', type: 'style', styleType: 'color', category: 'style', defaultValue: 'transparent' },
+        { name: 'backgroundColor', label: 'Row Background', type: 'style', styleType: 'color', category: 'style', defaultValue: `${PKG_THEME}.presPosterRowBg` },
         { name: 'borderColor', label: 'Row Border Color', type: 'style', styleType: 'color', category: 'style', defaultValue: `${PKG_THEME}.presBorderColor` },
-        { name: 'borderWidth', label: 'Row Border Width (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: 0 },
+        { name: 'borderWidth', label: 'Row Border Width (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: `${PKG_THEME}.presPosterRowBorderWidth` },
         { name: 'borderRadius', label: 'Row Corner Radius (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: `${PKG_THEME}.presCornerRadius` },
-        { name: 'padding', label: 'Row Padding (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: 0 }
+        { name: 'padding', label: 'Row Padding (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: `${PKG_THEME}.presPosterRowPadding` }
     ];
 }
 
@@ -275,11 +275,11 @@ export function posterPresetRowStyleProperties(includeTypography = true): Proper
     return [
         ...(includeTypography ? posterCellTypographyProperties() : []),
         ...posterCellContainerStyleProperties(),
-        { name: 'rowBackgroundColor', label: 'Row Background', type: 'style', styleType: 'color', category: 'style', defaultValue: 'transparent' },
+        { name: 'rowBackgroundColor', label: 'Row Background', type: 'style', styleType: 'color', category: 'style', defaultValue: `${PKG_THEME}.presPosterRowBg` },
         { name: 'rowBorderColor', label: 'Row Border Color', type: 'style', styleType: 'color', category: 'style', defaultValue: `${PKG_THEME}.presBorderColor` },
-        { name: 'rowBorderWidth', label: 'Row Border Width (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: 0 },
+        { name: 'rowBorderWidth', label: 'Row Border Width (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: `${PKG_THEME}.presPosterRowBorderWidth` },
         { name: 'rowBorderRadius', label: 'Row Corner Radius (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: `${PKG_THEME}.presCornerRadius` },
-        { name: 'rowPadding', label: 'Row Padding (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: 0 }
+        { name: 'rowPadding', label: 'Row Padding (px)', type: 'style', styleType: 'size', category: 'style', defaultValue: `${PKG_THEME}.presPosterRowPadding` }
     ];
 }
 

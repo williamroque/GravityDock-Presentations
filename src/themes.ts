@@ -1,5 +1,5 @@
 import type { ThemeSection } from '@gravitydock/types';
-import type { AspectRatio, HeaderStyle, PresentationThemeTokens } from './types';
+import type { AspectRatio, HeaderStyle, PosterArrowLineStyle, PresentationThemeTokens } from './types';
 
 const PKG_ID = 'com.gravitydock.presentations';
 
@@ -96,7 +96,53 @@ export const PresentationThemeSections: ThemeSection[] = [
             { key: 'presPosterCellPadding', label: 'Poster Cell Padding (px)', type: 'number', defaultValue: '24', section: 'Presentations: Poster', packageId: PKG_ID },
             { key: 'presPosterCellBg', label: 'Poster Cell Background', type: 'color', defaultValue: '#f8fafc', section: 'Presentations: Poster', packageId: PKG_ID },
             { key: 'presPosterBorderWidth', label: 'Poster Cell Border Width (px)', type: 'number', defaultValue: '1', section: 'Presentations: Poster', packageId: PKG_ID },
-            { key: 'presPosterFontSize', label: 'Poster Base Font Size (px)', type: 'number', defaultValue: '22', section: 'Presentations: Poster', packageId: PKG_ID }
+            { key: 'presPosterFontSize', label: 'Poster Base Font Size (px)', type: 'number', defaultValue: '22', section: 'Presentations: Poster', packageId: PKG_ID },
+            {
+                key: 'presPosterFontWeight',
+                label: 'Poster Font Weight',
+                type: 'select',
+                defaultValue: 'normal',
+                options: [
+                    { label: 'Normal', value: 'normal' },
+                    { label: 'Medium', value: '500' },
+                    { label: 'Semibold', value: '600' },
+                    { label: 'Bold', value: '700' }
+                ],
+                section: 'Presentations: Poster',
+                packageId: PKG_ID
+            },
+            {
+                key: 'presPosterFontStyle',
+                label: 'Poster Font Style',
+                type: 'select',
+                defaultValue: 'normal',
+                options: [
+                    { label: 'Normal', value: 'normal' },
+                    { label: 'Italic', value: 'italic' }
+                ],
+                section: 'Presentations: Poster',
+                packageId: PKG_ID
+            },
+            { key: 'presPosterRowBg', label: 'Poster Row Background', type: 'color', defaultValue: 'transparent', section: 'Presentations: Poster', packageId: PKG_ID },
+            { key: 'presPosterRowBorderWidth', label: 'Poster Row Border Width (px)', type: 'number', defaultValue: '0', section: 'Presentations: Poster', packageId: PKG_ID },
+            { key: 'presPosterRowPadding', label: 'Poster Row Padding (px)', type: 'number', defaultValue: '0', section: 'Presentations: Poster', packageId: PKG_ID },
+            { key: 'presPosterArrowBg', label: 'Poster Arrow Background', type: 'color', defaultValue: 'transparent', section: 'Presentations: Poster', packageId: PKG_ID },
+            { key: 'presPosterArrowBorderWidth', label: 'Poster Arrow Border Width (px)', type: 'number', defaultValue: '0', section: 'Presentations: Poster', packageId: PKG_ID },
+            { key: 'presPosterArrowPadding', label: 'Poster Arrow Padding (px)', type: 'number', defaultValue: '0', section: 'Presentations: Poster', packageId: PKG_ID },
+            { key: 'presPosterArrowLineWidth', label: 'Poster Arrow Line Width (px)', type: 'number', defaultValue: '3', section: 'Presentations: Poster', packageId: PKG_ID },
+            {
+                key: 'presPosterArrowLineStyle',
+                label: 'Poster Arrow Line Style',
+                type: 'select',
+                defaultValue: 'solid',
+                options: [
+                    { label: 'Solid', value: 'solid' },
+                    { label: 'Dashed', value: 'dashed' },
+                    { label: 'Dotted', value: 'dotted' }
+                ],
+                section: 'Presentations: Poster',
+                packageId: PKG_ID
+            }
         ]
     }
 ];
@@ -131,6 +177,11 @@ export function resolvePresentationTheme(props: Record<string, any> = {}): Prese
     const showNumsRaw = stripCustomPrefix(props.presShowSlideNumbers, 'true');
     const showSlideNumbers = showNumsRaw !== 'false' && showNumsRaw !== '0';
 
+    const arrowLineStyleRaw = stripCustomPrefix(props.presPosterArrowLineStyle, 'solid');
+    const posterArrowLineStyle: PosterArrowLineStyle = (arrowLineStyleRaw === 'dashed' || arrowLineStyleRaw === 'dotted')
+        ? arrowLineStyleRaw
+        : 'solid';
+
     return {
         background: stripCustomPrefix(props.presBackground, '#ffffff'),
         surface: stripCustomPrefix(props.presSurface, '#f8fafc'),
@@ -156,7 +207,17 @@ export function resolvePresentationTheme(props: Record<string, any> = {}): Prese
         posterCellPadding: Math.max(0, Math.min(160, parseNumber(props.presPosterCellPadding, 24))),
         posterCellBg: stripCustomPrefix(props.presPosterCellBg, '#f8fafc'),
         posterBorderWidth: Math.max(0, Math.min(24, parseNumber(props.presPosterBorderWidth, 1))),
-        posterFontSize: Math.max(10, Math.min(96, parseNumber(props.presPosterFontSize, 22)))
+        posterFontSize: Math.max(10, Math.min(96, parseNumber(props.presPosterFontSize, 22))),
+        posterFontWeight: stripCustomPrefix(props.presPosterFontWeight, 'normal'),
+        posterFontStyle: stripCustomPrefix(props.presPosterFontStyle, 'normal'),
+        posterRowBg: stripCustomPrefix(props.presPosterRowBg, 'transparent'),
+        posterRowBorderWidth: Math.max(0, Math.min(24, parseNumber(props.presPosterRowBorderWidth, 0))),
+        posterRowPadding: Math.max(0, Math.min(160, parseNumber(props.presPosterRowPadding, 0))),
+        posterArrowBg: stripCustomPrefix(props.presPosterArrowBg, 'transparent'),
+        posterArrowBorderWidth: Math.max(0, Math.min(24, parseNumber(props.presPosterArrowBorderWidth, 0))),
+        posterArrowPadding: Math.max(0, Math.min(160, parseNumber(props.presPosterArrowPadding, 0))),
+        posterArrowLineWidth: Math.max(1, Math.min(32, parseNumber(props.presPosterArrowLineWidth, 3))),
+        posterArrowLineStyle
     };
 }
 

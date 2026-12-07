@@ -195,7 +195,7 @@ function renderPosterArrowSvg(
     const p0 = getAnchorPoint(arrow.start, w, h);
     const p1 = getAnchorPoint(arrow.end, w, h);
     const color = escapeHtml(sanitizeCssValue(arrow.lineColor) || theme.accentColor);
-    const lineWidth = arrow.lineWidth !== undefined ? arrow.lineWidth : 3;
+    const lineWidth = arrow.lineWidth !== undefined ? arrow.lineWidth : theme.posterArrowLineWidth;
     const boxStyle = transform ? ` style='${escapeHtml(transform)}'` : '';
 
     const dx = p1.x - p0.x;
@@ -289,7 +289,7 @@ function renderPosterArrowSvg(
         pathD = `M ${sx.toFixed(2)} ${sy.toFixed(2)} L ${ex.toFixed(2)} ${ey.toFixed(2)}`;
     }
 
-    const lineStyle = arrow.lineStyle || 'solid';
+    const lineStyle = arrow.lineStyle || theme.posterArrowLineStyle;
     const dashAttr = lineStyle === 'dashed'
         ? ` stroke-dasharray='${(lineWidth * 3).toFixed(1)} ${(lineWidth * 2).toFixed(1)}'`
         : lineStyle === 'dotted'
@@ -342,23 +342,26 @@ function renderCellContent(
     return '';
 }
 
-function buildRowBgHtml(pr: PlacedRow): string {
-    const s = pr.row.style;
-    if (!s) return '';
-    const hasBg = Boolean(s.backgroundColor && s.backgroundColor !== 'transparent');
-    const hasBorder = Boolean(s.borderWidth && s.borderWidth > 0);
+function buildRowBgHtml(pr: PlacedRow, theme: PresentationThemeTokens): string {
+    const s = pr.row.style || {};
+    const bg = sanitizeCssValue(s.backgroundColor) || theme.posterRowBg;
+    const borderWidth = s.borderWidth !== undefined ? s.borderWidth : theme.posterRowBorderWidth;
+    const hasBg = Boolean(bg && bg !== 'transparent');
+    const hasBorder = borderWidth > 0;
     if (!hasBg && !hasBorder) return '';
 
     const parts = [
         `top:${pr.y.toFixed(4)}%`,
         `height:${pr.height.toFixed(4)}%`
     ];
-    if (hasBg) parts.push(`background:${sanitizeCssValue(s.backgroundColor)}`);
+    if (hasBg) parts.push(`background:${bg}`);
     if (hasBorder) {
-        parts.push(`border:${s.borderWidth}px solid ${sanitizeCssValue(s.borderColor) || 'var(--pres-border)'}`);
+        parts.push(`border:${borderWidth}px solid ${sanitizeCssValue(s.borderColor) || theme.borderColor}`);
     }
-    if (s.borderRadius !== undefined) parts.push(`border-radius:${s.borderRadius}px`);
-    if (s.padding !== undefined && s.padding > 0) parts.push(`padding:${s.padding}px`);
+    const borderRadius = s.borderRadius !== undefined ? s.borderRadius : theme.cornerRadius;
+    const padding = s.padding !== undefined ? s.padding : theme.posterRowPadding;
+    parts.push(`border-radius:${borderRadius}px`);
+    if (padding > 0) parts.push(`padding:${padding}px`);
 
     return `<div class='pres-poster-row-bg' style='${escapeHtml(parts.join(';'))}'></div>`;
 }
@@ -381,16 +384,17 @@ function buildCellHtml(
         `align-items:${mapVAlignToFlex(pc.rowVerticalAlign)}`
     ].join(';');
 
-    const bg = sanitizeCssValue(s.backgroundColor) || theme.posterCellBg;
+    const isArrow = cell.kind === 'arrow';
+    const bg = sanitizeCssValue(s.backgroundColor) || (isArrow ? theme.posterArrowBg : theme.posterCellBg);
     const borderColor = sanitizeCssValue(s.borderColor) || theme.borderColor;
-    const borderWidth = s.borderWidth !== undefined ? s.borderWidth : theme.posterBorderWidth;
+    const borderWidth = s.borderWidth !== undefined ? s.borderWidth : (isArrow ? theme.posterArrowBorderWidth : theme.posterBorderWidth);
     const borderRadius = s.borderRadius !== undefined ? s.borderRadius : theme.cornerRadius;
-    const padding = s.padding !== undefined ? s.padding : theme.posterCellPadding;
+    const padding = s.padding !== undefined ? s.padding : (isArrow ? theme.posterArrowPadding : theme.posterCellPadding);
     const fontFamily = sanitizeCssValue(s.fontFamily) || theme.bodyFont;
     const headingFont = sanitizeCssValue(s.headingFont) || theme.headingFont;
     const fontSize = s.fontSize !== undefined ? s.fontSize : theme.posterFontSize;
-    const fontWeight = sanitizeCssValue(s.fontWeight) || 'normal';
-    const fontStyle = sanitizeCssValue(s.fontStyle) || 'normal';
+    const fontWeight = sanitizeCssValue(s.fontWeight) || theme.posterFontWeight;
+    const fontStyle = sanitizeCssValue(s.fontStyle) || theme.posterFontStyle;
     const color = sanitizeCssValue(s.color) || theme.bodyColor;
     const headingColor = sanitizeCssValue(s.headingColor) || theme.titleColor;
 
@@ -453,7 +457,7 @@ export function renderPosterSlideHtml(slots: Record<string, any>, theme: Present
     const canvasW = Math.max(100, slideW - 2 * pad);
     const canvasH = Math.max(100, slideH - 2 * pad);
 
-    const rowBgHtml = layout.rows.map(buildRowBgHtml).join('');
+    const rowBgHtml = layout.rows.map(pr => buildRowBgHtml(pr, theme)).join('');
     const cellsHtml = layout.cells.map(pc => buildCellHtml(pc, theme, canvasW, canvasH, gap)).join('');
 
     return `
