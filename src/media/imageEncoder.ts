@@ -105,7 +105,49 @@ function bytesToBase64(bytes: Uint8Array): string {
     return parts.join('');
 }
 
-function normalizePixelToByte(val: number, dtype: string): number {
+function resolveTypedView(data: unknown, dtype: string, count: number): ArrayLike<number> {
+    if (!data) return new Uint8Array(0);
+    if (data instanceof ArrayBuffer) {
+        if (dtype === 'uint16' && data.byteLength >= count * 2) return new Uint16Array(data, 0, count);
+        if (dtype === 'int16' && data.byteLength >= count * 2) return new Int16Array(data, 0, count);
+        if (dtype === 'int32' && data.byteLength >= count * 4) return new Int32Array(data, 0, count);
+        if (dtype === 'float32' && data.byteLength >= count * 4) return new Float32Array(data, 0, count);
+        if (dtype === 'float64' && data.byteLength >= count * 8) return new Float64Array(data, 0, count);
+        return new Uint8Array(data);
+    }
+    if (ArrayBuffer.isView(data)) {
+        const viewName = data.constructor?.name;
+        if (viewName === 'Uint8Array' || data instanceof Uint8Array) {
+            const bytes = data as Uint8Array;
+            if (dtype === 'uint16' && bytes.byteLength >= count * 2) {
+                return new Uint16Array(bytes.buffer, bytes.byteOffset, count);
+            }
+            if (dtype === 'int16' && bytes.byteLength >= count * 2) {
+                return new Int16Array(bytes.buffer, bytes.byteOffset, count);
+            }
+            if (dtype === 'int32' && bytes.byteLength >= count * 4) {
+                return new Int32Array(bytes.buffer, bytes.byteOffset, count);
+            }
+            if (dtype === 'float32' && bytes.byteLength >= count * 4) {
+                return new Float32Array(bytes.buffer, bytes.byteOffset, count);
+            }
+            if (dtype === 'float64' && bytes.byteLength >= count * 8) {
+                return new Float64Array(bytes.buffer, bytes.byteOffset, count);
+            }
+        }
+        return data as unknown as ArrayLike<number>;
+    }
+    if (typeof data === 'object') {
+        return data as ArrayLike<number>;
+    }
+    return new Uint8Array(0);
+}
+
+function normalizePixelToByte(val: number, dtype: string, range?: [number, number]): number {
+    if (range && range[1] > range[0]) {
+        const t = (val - range[0]) / (range[1] - range[0]);
+        return Math.max(0, Math.min(255, Math.round(t * 255)));
+    }
     if (dtype === 'float32' || dtype === 'float64') {
         const clamped = Math.max(0, Math.min(1, val));
         return Math.round(clamped * 255);
@@ -121,17 +163,9 @@ export function trImageToPngDataUrl(img: TRImage): string {
     const srcH = Math.max(1, Math.floor(img.height));
     const channels = img.channels || 4;
     const dtype = img.dtype || 'uint8';
+    const range = Array.isArray(img.range) && img.range.length === 2 ? img.range : undefined;
 
-    const srcBytes = img.data instanceof Uint8Array
-        ? img.data
-        : new Uint8Array(img.data as ArrayBuffer);
-
-    let typedView: ArrayLike<number> = srcBytes;
-    if (dtype === 'uint16' && srcBytes.byteLength >= srcW * srcH * channels * 2) {
-        typedView = new Uint16Array(srcBytes.buffer, srcBytes.byteOffset, srcW * srcH * channels);
-    } else if (dtype === 'float32' && srcBytes.byteLength >= srcW * srcH * channels * 4) {
-        typedView = new Float32Array(srcBytes.buffer, srcBytes.byteOffset, srcW * srcH * channels);
-    }
+    const typedView = resolveTypedView(img.data, dtype, srcW * srcH * channels);
 
     // Downsample oversized images to fit within 1600x1080 for fast rendering & compact serialization
     const maxW = 1600;
@@ -149,28 +183,28 @@ export function trImageToPngDataUrl(img: TRImage): string {
             const dstIdx = (y * width + x) * 4;
 
             if (channels === 1) {
-                const v = normalizePixelToByte(typedView[srcIdx] ?? 0, dtype);
+                const v = normalizePixelToByte(typedView[srcIdx] ?? 0, dtype, range);
                 rgba[dstIdx] = v;
                 rgba[dstIdx + 1] = v;
                 rgba[dstIdx + 2] = v;
                 rgba[dstIdx + 3] = 255;
             } else if (channels === 2) {
-                const v = normalizePixelToByte(typedView[srcIdx] ?? 0, dtype);
-                const a = normalizePixelToByte(typedView[srcIdx + 1] ?? 255, dtype);
+                const v = normalizePixelToByte(typedView[srcIdx] ?? 0, dtype, range);
+                const a = normalizePixelToByte(typedView[srcIdx + 1] ?? 255, dtype, range);
                 rgba[dstIdx] = v;
                 rgba[dstIdx + 1] = v;
                 rgba[dstIdx + 2] = v;
                 rgba[dstIdx + 3] = a;
             } else if (channels === 3) {
-                rgba[dstIdx] = normalizePixelToByte(typedView[srcIdx] ?? 0, dtype);
-                rgba[dstIdx + 1] = normalizePixelToByte(typedView[srcIdx + 1] ?? 0, dtype);
-                rgba[dstIdx + 2] = normalizePixelToByte(typedView[srcIdx + 2] ?? 0, dtype);
+                rgba[dstIdx] = normalizePixelToByte(typedView[srcIdx] ?? 0, dtype, range);
+                rgba[dstIdx + 1] = normalizePixelToByte(typedView[srcIdx + 1] ?? 0, dtype, range);
+                rgba[dstIdx + 2] = normalizePixelToByte(typedView[srcIdx + 2] ?? 0, dtype, range);
                 rgba[dstIdx + 3] = 255;
             } else {
-                rgba[dstIdx] = normalizePixelToByte(typedView[srcIdx] ?? 0, dtype);
-                rgba[dstIdx + 1] = normalizePixelToByte(typedView[srcIdx + 1] ?? 0, dtype);
-                rgba[dstIdx + 2] = normalizePixelToByte(typedView[srcIdx + 2] ?? 0, dtype);
-                rgba[dstIdx + 3] = normalizePixelToByte(typedView[srcIdx + 3] ?? 255, dtype);
+                rgba[dstIdx] = normalizePixelToByte(typedView[srcIdx] ?? 0, dtype, range);
+                rgba[dstIdx + 1] = normalizePixelToByte(typedView[srcIdx + 1] ?? 0, dtype, range);
+                rgba[dstIdx + 2] = normalizePixelToByte(typedView[srcIdx + 2] ?? 0, dtype, range);
+                rgba[dstIdx + 3] = normalizePixelToByte(typedView[srcIdx + 3] ?? 255, dtype, range);
             }
         }
     }
