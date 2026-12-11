@@ -111,7 +111,7 @@ export interface RenderedSlide {
 }
 
 export interface PresentationDeckPayload {
-    type: 'presentations:deck';
+    type: 'core:presentation';
     __deck: 1;
     title: string;
     aspectRatio: AspectRatio;

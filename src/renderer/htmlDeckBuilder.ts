@@ -807,7 +807,7 @@ export function buildPresentationDeck(
     }));
 
     return {
-        type: 'presentations:deck',
+        type: 'core:presentation',
         __deck: 1,
         title: deckTitle,
         aspectRatio: theme.aspectRatio,

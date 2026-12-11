@@ -42,7 +42,7 @@ export class PresentationRenderNode extends RenderNode {
     ];
 
     readonly outputs: OutputDefinition[] = [
-        { name: 'Deck', outputType: 'presentations:deck' }
+        { name: 'Deck', outputType: 'core:presentation' }
     ];
 
     readonly properties: PropertyDefinition[] = [
