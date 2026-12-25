@@ -17,7 +17,9 @@
       "id": "presentations:slide-array",
       "label": "Slide Array",
       "elementType": "presentations:slide",
-      "compatibleWith": ["core:array"],
+      "compatibleWith": [
+        "core:array"
+      ],
       "color": "#f43f5e"
     },
     {
@@ -30,5 +32,8 @@
       "label": "Poster Row",
       "color": "#f43f5e"
     }
-  ]
+  ],
+  "author": "Gravity Dock",
+  "license": "MIT",
+  "minAppVersion": "1.1.0"
 }
