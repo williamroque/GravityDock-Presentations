@@ -18,6 +18,7 @@ declare const gravityDock: GravityDockAPI;
 export class PosterSplitRowNode extends BaseNode {
     readonly typeId = 'pres-poster-split-row';
     readonly displayName = 'Poster Split Row';
+    readonly description = 'Builds a two-cell poster row pairing an image or SVG with markdown content on either side.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

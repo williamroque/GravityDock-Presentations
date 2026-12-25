@@ -13,6 +13,7 @@ import {
 export class PosterFooterRowNode extends BaseNode {
     readonly typeId = 'pres-poster-footer-row';
     readonly displayName = 'Poster Footer Row';
+    readonly description = 'Builds a three-column poster footer row with left, center, and right markdown text.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

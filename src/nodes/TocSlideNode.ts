@@ -6,6 +6,7 @@ import { nextSlideId, type SlideSpec } from '../types';
 export class TocSlideNode extends BaseNode {
     readonly typeId = 'pres-toc-slide';
     readonly displayName = 'Table of Contents Slide';
+    readonly description = 'Builds a table of contents slide populated automatically from section slides or from manual items and pages.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

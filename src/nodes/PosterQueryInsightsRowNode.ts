@@ -15,6 +15,7 @@ import { nextPosterId, type PosterCellSpec } from '../types';
 export class PosterQueryInsightsRowNode extends BaseNode {
     readonly typeId = 'pres-poster-query-insights-row';
     readonly displayName = 'Poster Query + Insights Row';
+    readonly description = 'Builds a two-cell poster row pairing a query render with markdown insights on either side.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

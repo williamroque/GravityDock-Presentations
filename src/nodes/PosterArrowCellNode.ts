@@ -43,6 +43,7 @@ const HEAD_STYLE_OPTIONS = [
 export class PosterArrowCellNode extends BaseNode {
     readonly typeId = 'pres-poster-arrow-cell';
     readonly displayName = 'Poster Arrow Cell';
+    readonly description = 'Builds a poster arrow cell with configurable start and end anchors, curve type, arrowheads, and styling.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

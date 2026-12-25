@@ -6,6 +6,7 @@ import { extractMarkdownSlide } from '../markdown/slideExtractor';
 export class ParseMarkdownSlideNode extends BaseNode {
     readonly typeId = 'pres-parse-markdown';
     readonly displayName = 'Parse Markdown Slide';
+    readonly description = 'Parses markdown text into title, subtitle, body, sections, bullets, and speaker notes.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

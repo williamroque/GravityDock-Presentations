@@ -18,6 +18,7 @@ declare const gravityDock: GravityDockAPI;
 export class PosterImageCellNode extends BaseNode {
     readonly typeId = 'pres-poster-image-cell';
     readonly displayName = 'Poster Image Cell';
+    readonly description = 'Builds a poster cell displaying an image, SVG, or render with configurable fit, alignment, and styling.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

@@ -16,6 +16,7 @@ import { nextPosterId, type PosterCellSpec } from '../types';
 export class PosterMarkdownCellNode extends BaseNode {
     readonly typeId = 'pres-poster-markdown-cell';
     readonly displayName = 'Poster Markdown Cell';
+    readonly description = 'Builds a poster cell rendering markdown content with configurable width, alignment, typography, and styling.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

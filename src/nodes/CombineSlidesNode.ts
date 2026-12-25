@@ -6,6 +6,7 @@ import { flattenSlidesInput, type SlideSpec } from '../types';
 export class CombineSlidesNode extends BaseNode {
     readonly typeId = 'pres-combine-slides';
     readonly displayName = 'Combine Slides';
+    readonly description = 'Concatenates multiple slide or slide-array inputs in order into a single slide array.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

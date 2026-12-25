@@ -25,6 +25,7 @@ async function normalizeSlot(rawInput: unknown, fallbackPath: unknown, api?: Gra
 export class TwoColumnSlideNode extends BaseNode {
     readonly typeId = 'pres-two-column-slide';
     readonly displayName = 'Two-Column Slide';
+    readonly description = 'Builds a two-column slide supporting markdown, media, or query renders with configurable ratio and divider.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

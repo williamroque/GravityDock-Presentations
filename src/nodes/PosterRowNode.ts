@@ -11,6 +11,7 @@ import { isPosterCellSpec, type PosterCellSpec } from '../types';
 export class PosterRowNode extends BaseNode {
     readonly typeId = 'pres-poster-row';
     readonly displayName = 'Poster Row';
+    readonly description = 'Builds a custom poster row by combining a dynamic number of poster cell inputs with row layout and styling.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

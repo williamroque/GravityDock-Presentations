@@ -9,6 +9,7 @@ declare const gravityDock: GravityDockAPI;
 export class MediaSlideNode extends BaseNode {
     readonly typeId = 'pres-media-slide';
     readonly displayName = 'Media Slide';
+    readonly description = 'Builds a media slide with an image or SVG, title, caption, subcaption, and layout variant.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

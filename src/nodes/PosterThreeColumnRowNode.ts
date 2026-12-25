@@ -13,6 +13,7 @@ import {
 export class PosterThreeColumnRowNode extends BaseNode {
     readonly typeId = 'pres-poster-three-col-row';
     readonly displayName = 'Poster 3-Column Row';
+    readonly description = 'Builds a poster row with three equal-width markdown columns.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

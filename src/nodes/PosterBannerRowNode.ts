@@ -13,6 +13,7 @@ import {
 export class PosterBannerRowNode extends BaseNode {
     readonly typeId = 'pres-poster-banner-row';
     readonly displayName = 'Poster Banner Row';
+    readonly description = 'Builds a full-width centered markdown banner row for a poster slide.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

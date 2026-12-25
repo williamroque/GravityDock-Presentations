@@ -13,6 +13,7 @@ const PKG_THEME = 'theme:com.gravitydock.presentations';
 export class PosterSlideNode extends BaseNode {
     readonly typeId = 'pres-poster-slide';
     readonly displayName = 'Poster Slide';
+    readonly description = 'Builds a poster slide from dynamic poster row inputs with vertical space distribution and slide styling.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

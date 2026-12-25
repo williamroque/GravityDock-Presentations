@@ -6,6 +6,7 @@ import { flattenSlidesInput, type SlideSpec } from '../types';
 export class InterleaveSlidesNode extends BaseNode {
     readonly typeId = 'pres-interleave-slides';
     readonly displayName = 'Interleave Slides';
+    readonly description = 'Alternates slides from two decks or slide arrays into a single combined slide array.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

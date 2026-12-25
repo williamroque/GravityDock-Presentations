@@ -6,6 +6,7 @@ import { nextSlideId, type SlideSpec } from '../types';
 export class SectionSlideNode extends BaseNode {
     readonly typeId = 'pres-section-slide';
     readonly displayName = 'Section Slide';
+    readonly description = 'Builds a section divider slide with a title, subtitle, section number, and style variant.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

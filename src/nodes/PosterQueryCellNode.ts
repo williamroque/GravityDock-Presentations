@@ -15,6 +15,7 @@ import { nextPosterId, type PosterCellSpec } from '../types';
 export class PosterQueryCellNode extends BaseNode {
     readonly typeId = 'pres-poster-query-cell';
     readonly displayName = 'Poster Query Cell';
+    readonly description = 'Builds a poster cell rendering a query-render visualization with configurable width, alignment, and styling.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

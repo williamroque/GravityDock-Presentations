@@ -6,6 +6,7 @@ import { nextSlideId, type SlideSpec } from '../types';
 export class MetricsSlideNode extends BaseNode {
     readonly typeId = 'pres-metrics-slide';
     readonly displayName = 'Metrics Slide';
+    readonly description = 'Builds a metrics slide displaying KPI cards, stat rows, or a verdict from values, labels, and deltas.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

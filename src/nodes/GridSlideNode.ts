@@ -9,6 +9,7 @@ declare const gravityDock: GravityDockAPI;
 export class GridSlideNode extends BaseNode {
     readonly typeId = 'pres-grid-slide';
     readonly displayName = 'Card Grid Slide';
+    readonly description = 'Builds a 3-column or 2x2 card grid slide from arrays of titles, bodies, and optional images.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

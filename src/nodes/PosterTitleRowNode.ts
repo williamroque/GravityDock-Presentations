@@ -18,6 +18,7 @@ declare const gravityDock: GravityDockAPI;
 export class PosterTitleRowNode extends BaseNode {
     readonly typeId = 'pres-poster-title-row';
     readonly displayName = 'Poster Title Row';
+    readonly description = 'Builds a poster header row with a title, optional subtitle, and optional side-aligned logo image.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

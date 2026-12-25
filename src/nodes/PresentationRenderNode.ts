@@ -33,6 +33,7 @@ function buildStyleProperties(): PropertyDefinition[] {
 export class PresentationRenderNode extends RenderNode {
     readonly typeId = 'pres-render';
     readonly displayName = 'Presentation Render';
+    readonly description = 'Renders slides into a styled presentation deck using the configured title and theme variables.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

@@ -6,6 +6,7 @@ import { nextSlideId, type SlideSpec } from '../types';
 export class ContentSlideNode extends BaseNode {
     readonly typeId = 'pres-content-slide';
     readonly displayName = 'Content Slide';
+    readonly description = 'Builds a content slide with a title, markdown body, optional footer, speaker notes, and surface style.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

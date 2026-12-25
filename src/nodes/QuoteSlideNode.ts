@@ -6,6 +6,7 @@ import { nextSlideId, type SlideSpec } from '../types';
 export class QuoteSlideNode extends BaseNode {
     readonly typeId = 'pres-quote-slide';
     readonly displayName = 'Quote Slide';
+    readonly description = 'Builds a quote slide with a quote, optional title, and attribution.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 

@@ -9,6 +9,7 @@ declare const gravityDock: GravityDockAPI;
 export class TitleSlideNode extends BaseNode {
     readonly typeId = 'pres-title-slide';
     readonly displayName = 'Title Slide';
+    readonly description = 'Builds a title slide with a title, subtitle, kicker, author, optional image, and layout variant.';
     readonly category = PresentationsCategory;
     readonly visible = true;
 
